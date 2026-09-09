@@ -1,21 +1,101 @@
 # Professional Summary
 
-A chronological log of shipped work, decisions, and processes. Newest first.
+GTM Engineer / Revenue Systems Architect — ~5.5 years across Systems Architecture, Revenue Operations, and GTM Engineering. I build AI-first revenue systems and own the full tech-stack lifecycle: data architecture, automation, analytics, and the process design around them. I lean native-first (use the platform's own capabilities before writing custom code) and think in frameworks, flowcharts, and deterministic data models.
+
+A running log of shipped work is at the top (newest first), followed by experience, selected implementations, skills, and certifications.
 
 ---
 
-## GTM automation: auto-create Jira tickets from team conversations
+## Recent work log
+
+### GTM automation: auto-create tracking tickets from team conversations
 **Sep 2026 · SecureW2 (GTM Engineering)**
 
 Designed and shipped an internal tool that detects when new work is surfaced in GTM team conversations and turns it into correctly-typed, pre-scoped tracking tickets automatically — removing the manual step of translating discussions into structured work.
 
-**What it does**
-- Recognizes when a conversation describes actionable work (migrations, campaigns, data tasks, research, bugs).
-- Classifies the work into the right issue type and pre-fills scope from the discussion.
+- Recognizes actionable work (migrations, campaigns, data tasks, research, bugs), classifies it into the right issue type, and pre-fills scope from the discussion.
 - Applies standard project defaults so tickets land consistent and ready to action.
+- **Impact:** anyone on the team can turn a conversation into a well-formed ticket without knowing the tracker's conventions; fewer dropped follow-ups.
+- **Skills:** workflow automation, requirements mapping, internal tooling, process design.
 
-**Impact**
-- Anyone on the team can turn a conversation into a well-formed tracking ticket without knowing the tracker's conventions.
-- Reduces dropped follow-ups and keeps the backlog reflective of what was actually discussed.
+---
 
-**Skills:** workflow automation, requirements mapping, internal tooling, process design.
+## Experience
+
+### GTM Engineer — SecureW2 (PKI / identity security) · Apr 2026 – present
+Full-funnel analytics ownership across the marketing/sales/CS stack (CRM, warehouse, product analytics, multi-touch attribution); runs KPI reviews. Selected work:
+
+- **Voice-of-Customer survey system (flagship):** architected a lifecycle-triggered survey program captured natively in the CRM so responses join to account, opportunity, and renewal data. Four survey types with automated send + reminders; free-text scored for sentiment/NPS/CSAT/themes by an AI step in the loop. Orchestrated across CRM (lifecycle detection + custom store), an integration layer, an email delivery platform, and a survey host with webhook write-back.
+- **Post-support CSAT program:** monthly automated CSAT to contacts whose support tickets closed the prior month; negative responses auto-create a CS follow-up, every response posts to a team channel.
+- **Email-activity ↔ CRM sync:** design to capture every marketing/transactional send as a native CRM activity with field-level open/click tracking, campaign membership, and opt-out sync back to the CRM for compliance/deliverability — using deterministic record resolution (stamped IDs) over fragile email matching.
+- **Deployment questionnaire pipeline:** end-to-end automation of a multi-step web intake (form runtime + CRM lookup + enrichment + conditional fields + write-back) feeding ticket creation downstream, with data-minimization (pre-fill from CRM, enrich the rest, only ask what can't be derived).
+- **Customer sentiment analysis:** sentiment-scored ~38 customers across ~296 external calls (30-day window) using the data warehouse plus a transcript vector index, surfacing churn/renewal red flags and bright spots with verbatim evidence.
+- **Account prioritization + personalized outbound:** built an account-ranking methodology and enrichment/personalization prompts to fix generic outreach and lift conversion.
+- **GTM metrics audit:** reviewed a 111-metric KPI inventory for sufficiency, ownership, and product fit; recommended collapsing to a focused 15–25 active metrics adapted to an infrastructure/PKI product.
+- **Marketing email builds:** built and brand-styled the survey/CSAT email templates, including cross-client HTML debugging.
+
+### Lead, Revenue Operations — Securin Labs (US-HQ'd cybersecurity SaaS) · Feb 2021 – Apr 2026
+Built the entire GTM tech stack from scratch (zero-to-one) for **73 users across 8 departments** (Sales, CS, Product, Finance, Marketing, Projects, Support, Partnerships). Operated effectively as a one-person RevOps team.
+
+**Systems & data engineering**
+- Led two CRM migrations, including a full **production CRM migration with zero data loss / downtime** — data mapping, custom-object recreation, workflow rebuilds, API integrations, and phased training.
+- Built a **unified data layer** (custom SQL) connecting 10+ isolated systems (CRM, ticketing, PM, billing).
+- Engineered a **translation-records system** (interconnected serverless functions) mapping complex deal structures (bundles, multi-year, variable pricing) for Finance/Analytics.
+- Architected **270+ data objects** syncing hourly between CRM and the analytics warehouse.
+- Owned stack **evaluation & procurement** (vendor negotiation, ROI, build-vs-buy) — **saved $100K+**.
+- Designed an **automated project-creation engine** generating projects/tasks from closed-won deals — gave management delivery visibility, helped prevent significant annual debooking, and surfaced over-delivered scope for billing recovery.
+
+**Sales efficiency & automation**
+- Integrated CRM + prospecting + enrichment tooling for automated research — **cut manual research ~40%**.
+- Deployed conversation-intelligence AI — near-100% CRM hygiene with no rep effort.
+- Built a **one-click account view** for AEs — eliminated 15+ min per account lookup.
+- Built breach-intelligence automation turning real-time prospect security incidents into sales triggers.
+- Built product↔CRM contact-sync closing a 10x contact gap that had blinded CSMs to key personas.
+- Built self-signup detection flagging sign-ups from domains not yet in CRM for outreach.
+- Implemented **role-based access control** across the GTM stack.
+
+**Customer success operations**
+- Designed a custom **Customer 360 platform** replacing a commercial CS tool — **saved $40K+/yr** — plus a CSM book-of-business dashboard as a single source of truth.
+- Built a support desk from scratch (ticket workflows, SLA, escalation, routing) with predictive field automation.
+- Created a **dynamic health-scoring engine** (weighted NPS by persona, ticket volume, usage, login frequency) for churn detection.
+- Built **automated renewal workflows** (120-day pre-expiry trigger; upsell/cross-sell/flat categorization) — **95%+ forecast accuracy**.
+- Deployed L1-support AI chatbots — **cut ticket volume ~65%**.
+- Defined automated NPS dispatch post-delivery with low-score follow-up and high-score advocacy asks.
+
+**Revenue reporting & financial ops**
+- Built a master business-review dashboard (LTV, CAC, retention cost, NDR).
+- Designed automated commission calculators — **comp cycle 5 days → same-day**.
+- Automated CRM-to-invoice billing reconciliation for Finance.
+
+**Channel & partner ops**
+- Rebuilt the partner ecosystem (portal + technical training), and designed territory + deal-registration workflows to prevent channel conflict.
+- Ran churn-recovery campaigns segmented by reason — **recovered ~20% of lost customers and ~50% of lost partners**.
+
+### Security Analyst & Operations Engineer — Securin · Oct 2020 – Feb 2021
+- Optimized vulnerability-scanning infrastructure (multi-threading, throughput) — **60%+ faster scans**.
+- Built pre-scan validation workflows aligning technical output with billing contracts.
+
+---
+
+## Technical skills
+
+- **CRM & GTM platforms:** HubSpot (admin/architect, full migration), Zoho CRM (advanced admin/architect), Salesforce (working knowledge, deepening).
+- **Automation:** Zapier, Make, n8n, Zoho Flow, custom API integrations, LLM integration.
+- **Data & analytics:** SQL (joins, CTEs, window functions), BigQuery, Looker Studio, Amplitude, star-schema design, ETL architecture, multi-touch attribution.
+- **Development:** Deluge (advanced, production functions), Python, JavaScript (read/debug), REST APIs, webhooks, JSON/XML.
+- **AI:** LLM integration, chatbot development, conversation intelligence, AI-in-the-loop text analysis (sentiment/NPS/CSAT/themes).
+- **RevOps:** deal desk, pipeline, forecasting, territory/quota planning, commission automation, health scoring, churn prediction, renewals.
+
+## Certifications (in progress)
+- HubSpot Revenue Operations Certification
+- HubSpot CRM Implementation Certification
+- HubSpot Reporting Certification
+
+## Key differentiators
+- Cybersecurity domain expertise applied to GTM (e.g., breach intel → sales triggers).
+- Build-vs-buy mindset with a track record of choosing "build" and delivering (replaced commercial CS and analytics tooling with custom systems).
+- Migration specialist — production CRM migrations with zero business disruption.
+- End-to-end ownership across ambiguity and time zones; comfortable from data model to stakeholder communication.
+
+## Side venture — Archelogic
+Co-founder and product owner of Archelogic, a consumer personal-finance product (expense tracking, transaction parsing, and India-specific savings recommendations). Owns product definition and the requirements/PRD library.
