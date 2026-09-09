@@ -91,6 +91,3 @@ Built the entire GTM tech stack from scratch (zero-to-one) for **73 users across
 - Build-vs-buy mindset with a track record of choosing "build" and delivering (replaced commercial CS and analytics tooling with custom systems).
 - Migration specialist — production CRM migrations with zero business disruption.
 - End-to-end ownership across ambiguity and time zones; comfortable from data model to stakeholder communication.
-
-## Side venture — Archelogic
-Co-founder and product owner of Archelogic, a consumer personal-finance product (expense tracking, transaction parsing, and India-specific savings recommendations). Owns product definition and the requirements/PRD library.
