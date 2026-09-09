@@ -86,11 +86,6 @@ Built the entire GTM tech stack from scratch (zero-to-one) for **73 users across
 - **AI:** LLM integration, chatbot development, conversation intelligence, AI-in-the-loop text analysis (sentiment/NPS/CSAT/themes).
 - **RevOps:** deal desk, pipeline, forecasting, territory/quota planning, commission automation, health scoring, churn prediction, renewals.
 
-## Certifications (in progress)
-- HubSpot Revenue Operations Certification
-- HubSpot CRM Implementation Certification
-- HubSpot Reporting Certification
-
 ## Key differentiators
 - Cybersecurity domain expertise applied to GTM (e.g., breach intel → sales triggers).
 - Build-vs-buy mindset with a track record of choosing "build" and delivering (replaced commercial CS and analytics tooling with custom systems).
