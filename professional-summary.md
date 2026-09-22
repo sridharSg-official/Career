@@ -8,6 +8,41 @@ A running log of shipped work is at the top (newest first), followed by experien
 
 ## Recent work log
 
+### Re-approach segment built from an untagged event cohort
+**Sep 2026 · SecureW2 (GTM Engineering)**
+
+A year-old industry-conference lead cohort needed re-working, but nothing in the warehouse identified it — no campaign membership synced, and no lead field anywhere contained the event's name. Reconstructed the cohort structurally from the data instead, then proved the reconstruction was right before anyone acted on it.
+
+- Isolated event badge-scan uploads by source + empty marketing detail, clustered them into discrete same-day upload batches, and kept only the batches falling in the show window — excluding two neighbouring conferences whose batches looked identical by source.
+- **Independently confirmed** the cohort against logged activity subjects, every one of which named the event. Verification was a separate step from derivation, not an assumption baked into it.
+- Tiered 124 leads by *actual* contact coverage rather than status: 20 with literally zero activity ever, 12 shallow-touch, 88 worked-then-dropped, 2 closed-lost — plus 24 stranded on a deactivated owner and one excluded for sitting on a live open deal.
+- Shipped as a six-tab, brand-styled, filterable workbook sales could act on directly, with the SQL and build scripts committed so the whole thing reproduces.
+- **Impact:** turned a cohort the CRM could not even name into a prioritized working list, and surfaced two failure modes nobody had flagged — never-contacted leads from a paid event, and leads orphaned on an inactive owner.
+- **Skills:** SQL / warehouse analysis, cohort reconstruction, data forensics, segmentation, reproducible analysis, sales enablement.
+
+### Removed a paid-tier dependency from the survey response pipeline
+**Sep 2026 · SecureW2 (GTM Engineering)**
+
+Survey response intake ran on a vendor webhook whose auth token expired every ~90 days; a permanent token required a plan tier we did not have. The accepted conclusion was that the pipeline was blocked on procurement. Re-examined the premises and found both were wrong.
+
+- The integration platform's own connector authenticates through **its** deployed app, not ours — so the API was reachable with no token of ours and no expiry at all.
+- The custom parsing code existed because the platform flattens the vendor's nested JSON. But both lookups the parse actually needs are flat dictionaries with globally unique keys, so the flattening cost nothing. The private-app requirement was an artifact of solving the wrong problem.
+- Rebuilt the chain on the vendor's **native** trigger plus two authenticated API-request steps, with an AI step resolving the response against lookups it builds at runtime. Custom code removed; task cost roughly neutral.
+- Deliberately **rejected** hardcoding the question map into the prompt: surveys change without notice, and a stale map fails silently — every answer below an inserted question would attach to the wrong question and reach the CRM as confidently wrong data. Added a non-optional integrity check downstream of the AI step, and wrote up the accepted trade-offs (per-survey triggers, polling latency, input-size limits) rather than leaving them to be discovered.
+- **Impact:** killed a recurring 90-day breakage and an unbudgeted plan upgrade; pipeline runs on supported, native paths with no credential of ours to expire.
+- **Skills:** native-first integration design, requirements re-derivation, AI-in-the-loop design, failure-mode analysis, technical writing.
+
+### Work-tracking system redesign for a GTM engineering team
+**Sep 2026 · SecureW2 (GTM Engineering)** · *design complete, build in progress*
+
+Designed a replacement for an ad-hoc team-managed tracker that could not represent how GTM engineering work actually moves — implementation, data operations, and campaign work each have different real lifecycles that a single generic flow flattened.
+
+- Specified a company-managed project with 3 purpose-built issue types, 19 statuses across 5 distinct workflows, and the issue-type/workflow schemes binding them, plus board columns, custom delivery fields, campaign-batch automation, and a rolled-up effort field.
+- Planned the migration off the legacy project as an explicit phase, with status mapping treated as a migration decision rather than a silent default.
+- Produced a phased working-session runbook (.docx with rendered flowcharts) that **carries contradictions between sources into an explicit "Open items" section** instead of quietly reconciling them.
+- **Impact:** gives each work type a lifecycle that matches reality, so status means the same thing to the person reporting on it as to the person doing it.
+- **Skills:** process design, workflow architecture, requirements documentation, migration planning, admin configuration.
+
 ### GTM automation: auto-create tracking tickets from team conversations
 **Sep 2026 · SecureW2 (GTM Engineering)**
 
