@@ -114,11 +114,14 @@ Built the entire GTM tech stack from scratch (zero-to-one) for **73 users across
 
 ## Technical skills
 
-- **CRM & GTM platforms:** HubSpot (admin/architect, full migration), Zoho CRM (advanced admin/architect), Salesforce (working knowledge, deepening).
-- **Automation:** Zapier, Make, n8n, Zoho Flow, custom API integrations, LLM integration.
-- **Data & analytics:** SQL (joins, CTEs, window functions), BigQuery, Looker Studio, Amplitude, star-schema design, ETL architecture, multi-touch attribution.
-- **Development:** Deluge (advanced, production functions), Python, JavaScript (read/debug), REST APIs, webhooks, JSON/XML.
-- **AI:** LLM integration, chatbot development, conversation intelligence, AI-in-the-loop text analysis (sentiment/NPS/CSAT/themes).
+- **CRM & GTM platforms:** Salesforce (solution design — custom objects, Flow-based automation; working toward Admin certification), HubSpot (admin/architect, full migration), Zoho CRM + Zoho One suite (advanced admin/architect).
+- **Sales engagement & prospecting:** Outreach, Smartlead, Clay, Apollo.io, LinkedIn Sales Navigator, Default (inbound forms, routing, enrichment), Sybill AI (conversation intelligence).
+- **Marketing & customer-feedback tooling:** SendGrid (Dynamic Templates, Marketing Campaigns, unsubscribe groups, Event Webhook), SurveyMonkey, Webflow.
+- **Support & work management:** Zendesk, Jira (company-managed projects, workflow schemes, automation), Confluence, Slack.
+- **Automation & integration:** Zapier (primary orchestrator — multi-step Zaps, native app triggers, webhooks, API-request and AI steps), Make, n8n, Zoho Flow, custom API integrations, webhooks.
+- **Data & analytics:** SQL (joins, CTEs, window functions), BigQuery, Looker Studio, Zoho Analytics, Amplitude, Pinecone (vector search over call transcripts), star-schema design, ETL architecture, multi-touch attribution.
+- **Development:** Deluge (advanced, production functions), Python, JavaScript (read/debug), REST APIs, JSON/XML, Git/GitHub.
+- **AI tooling:** Claude Code (agentic workflows, custom skills, MCP tool integrations), LLM integration, chatbot development, conversation intelligence, AI-in-the-loop text analysis (sentiment/NPS/CSAT/themes).
 - **RevOps:** deal desk, pipeline, forecasting, territory/quota planning, commission automation, health scoring, churn prediction, renewals.
 
 ## Key differentiators
