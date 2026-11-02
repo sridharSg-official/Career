@@ -8,6 +8,20 @@ A running log of shipped work is at the top (newest first), followed by experien
 
 ## Recent work log
 
+### Work-tracking operating model: stage definitions, campaign lifecycle and retrospective automation
+**Oct 2026 · SecureW2 (GTM Engineering)**
+
+Follow-through on the tracker redesign. The new workflows were live, but a status name alone did not tell anyone when to move a ticket or what proof to leave behind. Defined the operating model around the workflows and encoded it in both the team's process documentation and the AI assistant that files and moves tickets.
+
+- Captured stage-by-stage definitions for five work types: what happens in each status, the exit criteria, and the evidence required on each transition, including the rework loops (for example, a failed verification routes back to the fix when the cause is known, and back to investigation when it is not).
+- Modelled each outbound campaign as an epic with typed children (list build, launch, batch loads, retrospectives) instead of sub-tasks. Batch loads only exist above 10,000 leads and are sized by the leads remaining.
+- Designed a native, scheduled automation that opens 60- and 90-day campaign retrospectives from status history, with a label-based duplicate guard and a trigger shape that only consumes automation allowance on days with matches.
+- Caught that a workflow change had silently broken the retrospective trigger (the status it listened for no longer existed) and had flipped the meaning of the batch automation (finished vs. live). Redesigned the first, and put the second on hold behind a missing field with an interim manual procedure.
+- Traced why acceptance criteria and story points could never be written programmatically (the fields were missing from shared screens) and surfaced it as an admin change instead of working around it.
+- Published the result as a formal, numbered process specification.
+- **Impact:** a status now means the same thing to the person doing the work, the reviewer and the automation acting on it, and campaign follow-ups no longer depend on someone remembering them.
+- **Skills:** process design, workflow architecture, Jira automation (JQL, smart values), AI-assistant skill authoring, change-impact analysis, technical writing.
+
 ### Re-approach segment built from an untagged event cohort
 **Sep 2026 · SecureW2 (GTM Engineering)**
 
