@@ -8,6 +8,20 @@ A running log of shipped work is at the top (newest first), followed by experien
 
 ## Recent work log
 
+### Diagnosed an automation-budget overrun and re-split work between the integration layer and the CRM
+**Nov 2026 · SecureW2 (GTM Engineering)** · *root causes closed, fixes in progress*
+
+A survey-sending automation was using about a quarter of the team's monthly integration-platform allowance. The obvious fix was to trim steps. Traced where the allowance actually went first, and found three separate causes, each needing a different fix.
+
+- **Retry waste:** CRM records locked by an approval process made an update step fail and retry, and malformed test responses failed their record lookup on every run.
+- **Architecture waste:** survey records were queued before checking the contact-fatigue rule, so the daily run re-checked the same ineligible records forever, using allowance every day without sending anything.
+- **Per-record cost:** a full survey cycle (send plus response) cost **17 billed steps**. Most of those steps only read or wrote CRM records, which native CRM automation can do at no per-step cost.
+- Split the fix into four work items, each tied to the cause it removes. The integration layer **stays the orchestrator** for anything that crosses systems, and only CRM-only steps (response alerts, campaign enrollment and member-status updates) move into native CRM automation. **This alone cuts a full survey cycle from 17 billed steps to 6, roughly 65% less per survey.** Closed superseded tickets with statuses that record what actually shipped, so the history stays accurate.
+- Built the first of these: a record-triggered alert automation that posts each survey response to a team channel and @mentions the account's customer success and account managers. It checks for a missing account or owner before each lookup so no alert is lost, and does the external post asynchronously.
+- Before go-live, audited the warehouse for the user records the alert depends on. Found one malformed chat ID and three accounts still assigned to inactive owners, which the alert would otherwise have tagged.
+- **Impact:** a projected **~65% reduction in integration-platform usage per survey** (17 → 6 billed steps per full cycle). On top of that, removing the retry and re-queue waste stops usage that sent nothing at all. The existing integrations stay live throughout, so no responses are missed during the change.
+- **Skills:** cost/usage forensics, integration architecture (iPaaS vs. native CRM automation), Salesforce Flow, data-quality auditing (SQL/BigQuery), permission-model troubleshooting, change management.
+
 ### Work-tracking operating model: stage definitions, campaign lifecycle and retrospective automation
 **Oct 2026 · SecureW2 (GTM Engineering)**
 
