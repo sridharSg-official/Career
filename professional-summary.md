@@ -4,9 +4,104 @@ GTM Engineer / Revenue Systems Architect — ~5.5 years across Systems Architect
 
 A running log of shipped work is at the top (newest first), followed by experience, selected implementations, skills, and certifications.
 
+I use AI (Claude Code) to accelerate development and delivery. That shortens the build and puts more of my time into the work that decides whether a system is right: how it should be built and what it must never do, the edge cases that only show up if you know the domain and the tools, and checking the output before it reaches a team or a customer. From December 2026, each log entry lists those decisions and checks separately under **My calls and checks**.
+
 ---
 
 ## Recent work log
+
+### Reconciled 378 historical customer questionnaires against the CRM before backfilling them
+**Dec 2026 · SecureW2 (GTM Engineering)** · *matched and reviewed; the CRM load is waiting on RevOps decisions*
+
+Since October, the CRM stores every proof-of-concept (POC) and deployment questionnaire answer in its own field, so customer success, sales and reporting can see a customer's environment (device management, identity provider, network setup, POC goals) on the account itself. Everything collected before that was in PDFs and spreadsheet exports that nobody could filter, join or report on. The goal was to load that history into the same structure without creating duplicate records or attaching answers to the wrong deal.
+
+**Why it was built this way**
+- Answers are mapped with the questionnaire app's own field mapping, so a backfilled record looks exactly like a new one. On 11 PDFs that were already in the CRM, all 605 field values matched.
+- Every deal link has a confidence rating and a one-line reason instead of a silent best guess, so reviewers only need to check the weak ones.
+- Nothing is written to the CRM until the data owner has reviewed the full table. The 34 records that already exist are flagged for update, not re-creation.
+
+**My calls and checks**
+- Specified the extractor: a drop folder that processes each new PDF, output columns named after the CRM fields so the sheet loads straight in, a source-file column so every row traces back to its PDF, and deal matching by questionnaire date against when the customer's implementation deal was created.
+- Knew from how the teams work that deployment questionnaires were sometimes sent during a POC to learn the customer's setup. Had every record checked against the deal's stage on the questionnaire date. That caught 3 records already in the CRM under the wrong type.
+- Found a second source (older raw exports that were never posted to the shared channel), which grew the backfill from 34 PDFs to 378 records.
+- Questioned why 115 records came back with no account or deal, and defined the breakdown (nothing in the CRM / lead only / account but no deal / account but no contacts). That turned a pile of "unmatched" rows into decisions someone can actually make.
+- Left the edge cases to their owners. Whether to convert a lead or create an account is a RevOps and sales call, not a data-load call, so I took those cases to them instead of deciding them in a script.
+
+**Outcome**
+- 264 of 378 records (70%) link to an account and a deal. The other 114 are sorted into five groups, each with a named decision.
+- Surfaced 77 people who completed a POC questionnaire but still exist only as leads (71 of them in nurture), and 8 who aren't in the CRM at all.
+- Documented problems in the export (42 responses lost their device count, 142 are summary-only, 18 were read with an older form layout) instead of quietly loading partial data.
+- **Impact:** the questionnaire history can be loaded without duplicates or wrong links, and every CRM gap it exposed now has an owner instead of being silently skipped.
+- **Skills:** data reconciliation, entity matching with confidence scoring, PDF data extraction (Python), Salesforce data model, SQL/BigQuery, review gates before CRM writes, stakeholder escalation.
+
+### Replaced hand-refreshed email lists with a daily sync that also removes people
+**Dec 2026 · SecureW2 (GTM Engineering)** · *live on a daily schedule*
+
+Marketing's five core email audiences (customers, partners, open pipeline, recent leads, nurture) were refreshed by hand from warehouse exports, and nothing ever took anyone off a list. People who stopped qualifying, or had opted out on a duplicate record, stayed on until someone noticed. That was a deliverability and compliance risk on every send, and a manual step before every campaign.
+
+**Why it was built this way**
+- Each list is rebuilt daily as an exact copy of its warehouse definition, so removals happen as reliably as additions.
+- Opt-outs are checked per email address, not per record, because some people opt out on a different record from the one that qualifies. Opt-out removals always go through, even when a safety guard pauses the rest of a list.
+- Every run has guards (minimum list size, maximum share removed), so a broken query can't empty a list.
+- It follows the pattern of the team's existing ad-audience sync, so there is one pattern to maintain.
+
+**My calls and checks**
+- Caught a gap in the requirement: it filtered on two older opt-out flags but missed the newer email-preference field the CRM now records. Had that field added to every list so it was visible in review, and flagged the 12 customer contacts it affected as a decision for the data owner.
+- Asked for reviewable scripts before any cloud packaging, one per list, so the engineering lead and I could check each list's logic and output separately.
+- Verified all five lists myself, then put them in one review workbook (each list, who was dropped and why, email preferences, names blanked) so the data owner could approve the data and not just the code.
+- Set the release path: package it as a pull request, with the lead's approval as the gate to production.
+
+**Outcome**
+- The engineering lead made the final calls (lead lists narrowed to inbound form fills, where alerts go) and deployed it.
+- First run: 25,056 contacts across five lists, 1,412 new contacts added to the email platform, and 1,338 placeholder first names ("admin", "IT", "info") blanked so personalized greetings don't address anyone as "Admin".
+- **Impact:** the lists stay current with no manual refresh, and people who opt out or stop qualifying come off automatically.
+- **Skills:** Python, SQL audience design (BigQuery), SendGrid Marketing API, Cloud Run jobs and scheduling, opt-out compliance, data validation, code review through pull requests.
+
+### Built the trigger for an AI support-reply agent: each new support ticket becomes a secure event
+**Dec 2026 · SecureW2 (GTM Engineering)** · *built and tested; waiting on review and deployment*
+
+The team is building an AI agent that drafts first replies for front-line (L1) support. Its only prototype ran on demand from an engineer's laptop, and nothing told an agent that a new ticket existed. This piece publishes an event to the shared message bus for every new customer ticket, so the support agent (and later agents) can act on tickets as they arrive. Everything after it in the chain, including the drafting agent and its customer pilot, depends on it.
+
+**Why it was built this way**
+- It only accepts calls that carry both a shared token and a valid signature from the help desk, sent within the last 15 minutes. The endpoint has to be public because the help desk can't sign in to the cloud platform, so every check happens in the app.
+- Events carry only the ticket ID and organization ID, never the subject, body or email address, so no customer content ends up on the bus. A test enforces this.
+- It uses the same noise rules as the warehouse's ticket table (meeting invites, automated notices), so the agent reacts to the same tickets the support metrics count. Over 90 days it agreed with the warehouse on all 3,509 tickets, about 18 real tickets a day.
+- A repeated call for the same ticket gets the same event ID, so nothing is processed twice. If publishing fails, the help desk is told to retry and the team gets an alert.
+- It ships with a setup guide for the help-desk admin, since creating the webhook needs admin rights.
+
+**My calls and checks**
+- Limited the first version to tickets customers raise themselves and left out tickets staff raise on a customer's behalf, to keep v1 simple and the agent's input clean.
+- Built it as its own package rather than inside the agent platform, which was still waiting to be merged, so this piece didn't have to wait for it.
+- Reviewed the code and the warehouse filter rules it copies before it went to review.
+
+**Outcome**
+- 42 automated tests pass, and a run of the real server returned the right response for every kind of request. It's waiting on the engineering lead's review, deployment, and the admin setup.
+- **Impact:** the AI support-reply pipeline now has its event source, and the bus is safe to read because it never holds customer content.
+- **Skills:** event-driven architecture (Pub/Sub), webhook security (HMAC signature checks), TypeScript/Node.js, Cloud Run, Zendesk triggers and webhooks, data minimization, parity testing against the warehouse.
+
+### Automated customer implementation plans, with no estimates and no AI in the flow
+**Dec 2026 · SecureW2 (GTM Engineering)** · *built and tested; with support for review before go-live*
+
+When a new customer signs, customer success writes an implementation plan from their deployment questionnaire: which setup sessions they need, how long each takes, and which of the customer's admins must attend. Every plan was written by hand. The goal is a draft plan generated automatically when the questionnaire comes in, which the customer success manager (CSM) reviews and sends.
+
+**Why it was built this way**
+- My first prototype labeled each session time as confirmed or estimated, with estimates for requests nobody had timed. The engineering lead liked the format but rejected the estimates: CS can't tell whether a generated line is accurate, and might forward it to the customer. The final design has no AI and no estimates. Every session time comes from support's own session list through a lookup, and a session with no match shows a blank time.
+- A blank time is useful in itself. It means the questionnaire is missing a question, so the gap gets fixed at the source instead of being guessed over.
+- The integration platform fills a document template. Nothing is sent automatically, and the CSM reviews every plan.
+
+**My calls and checks**
+- Pushed back on asking support to time 114 possible configurations. If the questionnaire doesn't offer an option, it shouldn't be on the list, and that cut it to 45. Also checked that nothing dropped could still come in through the questionnaire's free-text fields, or as a migration we handle.
+- Worked out combination times from notes already in support's sheet (for example certificates + RADIUS + a specific device-management tool) instead of asking support again. Set a single product to the 15 minutes the pair takes together, since one product can't take longer than two.
+- Caught a 30-minute item that had been entered as 90, and set the rule for the build: take values from the sheet, don't assume.
+- Shaped the trigger from knowing the CRM. Plans are only for new customers, and the questionnaire is attached to the implementation deal, but the subscription details are on the latest closed-won deal, so the flow looks that deal up. For now that takes two lookups. Once it's live, CS will attach questionnaires to the right deal.
+- Applied rules for customer-facing documents: no internal notes, and remove anything that isn't verified or isn't in the requirement. Never leave a row blank when we know the value, because a CSM will assume it's a bug and delete it. Only truly unknown values stay blank.
+- Checked that test plans came from the real workflow, not a side script, so the test proves the production path.
+- Held it back from publishing until support confirms the remaining times.
+
+**Outcome**
+- The workflow is built and tested on two real accounts. A sample plan and the lookup sheet are with the support leads for review.
+- **Impact:** every plan will be consistent, and every number in it traces back to data support approved. Questions missing from the questionnaire now show up as blanks instead of guesses.
+- **Skills:** process design, Zapier (code steps, Google Docs templates), Salesforce data model and SOQL, document automation, negotiating requirements with support and CS, judging where AI does and doesn't belong.
 
 ### Diagnosed an automation-budget overrun and re-split work between the integration layer and the CRM
 **Nov 2026 · SecureW2 (GTM Engineering)** · *root causes closed, fixes in progress*
