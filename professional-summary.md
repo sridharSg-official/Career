@@ -1,6 +1,6 @@
 # Professional Summary
 
-GTM Engineer / Revenue Systems Architect — ~5.5 years across Systems Architecture, Revenue Operations, and GTM Engineering. I build AI-first revenue systems and own the full tech-stack lifecycle: data architecture, automation, analytics, and the process design around them. I lean native-first (use the platform's own capabilities before writing custom code) and think in frameworks, flowcharts, and deterministic data models.
+GTM Engineer / Revenue Systems Architect — ~5.5 years across Systems Architecture, Revenue Operations, and GTM Engineering. I build AI-first revenue systems and own the full tech-stack lifecycle: data architecture, automation, analytics, and the process design around them. I lean native-first (use the platform's own capabilities before writing custom code) and simple by design: when a fuller design and a simpler one both meet the requirement, I choose the one the team can run and maintain, and I write down what the simpler one gives up. I think in frameworks, flowcharts, and deterministic data models.
 
 A running log of shipped work is at the top (newest first), followed by experience, selected implementations, skills, and certifications.
 
@@ -9,6 +9,35 @@ I use AI (Claude Code) to accelerate development and delivery. That shortens the
 ---
 
 ## Recent work log
+
+### Designed one opt-out model for three email tools, then cut it back to what the teams can run
+**Dec 2026 · SecureW2 (GTM Engineering)** · *design written; going to stakeholders for approval*
+
+The CRM recorded email opt-outs mainly as one all-or-nothing flag. A newer preference field was written by only one tool. Someone who wanted to stop sales emails had to stop everything, service notices included. An unsubscribe in one tool often never reached the others. The goal was a model where people can drop one kind of email, every tool honours it, and admins still get maintenance and renewal notices.
+
+**Why it was designed this way**
+- **Seven email categories.** Each one is a value of a single opt-out field in the CRM, and one unsubscribe group in the email platform. That field is the only source of truth, and every tool reads from it or writes to it.
+- **Service notices can be opted out of, with two safeguards.** They go only to contacts at paying customers, and the customer's account manager gets a task if the last of those contacts opts out.
+- **The old all-or-nothing flag is retired** and its values migrated, so there's one field to read instead of several.
+- **The email platform and the CRM stay in step.** A change in either system reaches the other, and a new record picks up an earlier opt-out. A nightly check fixes any mismatch in favour of the opt-out.
+- **The sales engagement and cold-email tools send marketing only.** An unsubscribe there opts the person out of every marketing category. Product updates and service notices always go through the email platform.
+
+**My calls and checks**
+- **Evidence first.** Had every email type actually sent from the three tools checked against the category list before fixing it. Added a partner category after confirming that partner emails really go out from these tools.
+- **Opt-out service notices.** Made service notices something people can opt out of, based on who's in the contact base: finance and procurement contacts don't need maintenance notices, and renewal notices go to the IT and security teams who own the subscription. Added the safeguards so admins can't all drop off.
+- **One tool at a time.** Worked through the design one system at a time (categories, then the email platform, sales engagement tool and cold-email tool), so no decision got buried in one large review.
+- **Cut the custom service.** Reviewed a first sales-engagement design that added a custom enforcement service, and cut it. In its place: one CRM field synced into the tool and checked before every send, plus one native trigger per category. The limits this accepts are written into the design, each with a fallback.
+- **A rule instead of two systems.** When the tools couldn't offer a per-category unsubscribe natively, I turned down both a custom service and a self-built preference page. I set a rule instead, confirmed with the engineering lead: these tools send marketing only, so their unsubscribe covers all marketing.
+- **A document built for the people configuring each system.** Kept the analysis out of it, but kept every problem that needs fixing.
+
+**Outcome**
+- **A four-part design:** categories, the email platform, the sales engagement tool and the cold-email tool. It has diagrams, a migration order and tests for the CRM admin, the tool admins and the engineering lead.
+- **Problems already causing harm:**
+  - Every email-platform send used a legacy unsubscribe group the CRM ignored, so footer unsubscribes weren't reaching the CRM or the sales tool.
+  - Opt-outs were lost when a lead was merged into an existing contact.
+  - The cold-email tool's webhook had gone silent, recent cold emails carried no unsubscribe text, and its webhook secret was readable in the data warehouse.
+- **Impact:** once built, an unsubscribe anywhere reaches every tool, people can drop one kind of email without losing the rest, and service notices reach the admins who run the product.
+- **Skills:** consent and opt-out design, CAN-SPAM and Gmail/Yahoo sender requirements, Salesforce data model and Flow design, SendGrid unsubscribe groups and Event Webhook, Outreach and Smartlead configuration, cross-tool systems design, technical documentation.
 
 ### Reconciled 378 historical customer questionnaires against the CRM before backfilling them
 **Dec 2026 · SecureW2 (GTM Engineering)** · *matched and reviewed; the CRM load is waiting on RevOps decisions*
@@ -248,6 +277,7 @@ Built the entire GTM tech stack from scratch (zero-to-one) for **73 users across
 - **RevOps:** deal desk, pipeline, forecasting, territory/quota planning, commission automation, health scoring, churn prediction, renewals.
 
 ## Key differentiators
+- **Simple by design.** I'd rather ship a design a team can run with the tools it already has than a more complete one that needs a custom service to maintain. Every simplification ships with its known limits and a fallback written down, so a smaller design is a decision, not a gap.
 - Cybersecurity domain expertise applied to GTM (e.g., breach intel → sales triggers).
 - Build-vs-buy mindset with a track record of choosing "build" and delivering (replaced commercial CS and analytics tooling with custom systems).
 - Migration specialist — production CRM migrations with zero business disruption.
