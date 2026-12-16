@@ -90,7 +90,7 @@ Since October, the CRM stores every proof-of-concept (POC) and deployment questi
 - **Skills:** data reconciliation, entity matching with confidence scoring, PDF data extraction (Python), Salesforce data model, SQL/BigQuery, review gates before CRM writes, stakeholder escalation.
 
 ### Replaced hand-refreshed email lists with a daily sync that also removes people
-**Dec 2026 · SecureW2 (GTM Engineering)** · *live on a daily schedule*
+**Dec 2026 · SecureW2 (GTM Engineering)** · *in production since Dec 11; signed off and documented*
 
 Marketing's five core email audiences (customers, partners, open pipeline, recent leads, nurture) were refreshed by hand from warehouse exports, and nothing ever took anyone off a list. People who stopped qualifying, or had opted out on a duplicate record, stayed on until someone noticed. That was a deliverability and compliance risk on every send, and a manual step before every campaign.
 
@@ -105,10 +105,12 @@ Marketing's five core email audiences (customers, partners, open pipeline, recen
 - Asked for reviewable scripts before any cloud packaging, one per list, so the engineering lead and I could check each list's logic and output separately.
 - Verified all five lists myself, then put them in one review workbook (each list, who was dropped and why, email preferences, names blanked) so the data owner could approve the data and not just the code.
 - Set the release path: package it as a pull request, with the lead's approval as the gate to production.
+- Signed off production only after six days of scheduled runs, not the first one: checked that every run succeeded, every list passed its safety guard and no alert fired. Then wrote the runbook the team uses to change, pause or roll it back.
 
 **Outcome**
 - The engineering lead made the final calls (lead lists narrowed to inbound form fills, where alerts go) and deployed it.
 - First run: 25,056 contacts across five lists, 1,412 new contacts added to the email platform, and 1,338 placeholder first names ("admin", "IT", "info") blanked so personalized greetings don't address anyone as "Admin".
+- First six days in production: every run succeeded, and no list moved by more than 1% in a day.
 - **Impact:** the lists stay current with no manual refresh, and people who opt out or stop qualifying come off automatically.
 - **Skills:** Python, SQL audience design (BigQuery), SendGrid Marketing API, Cloud Run jobs and scheduling, opt-out compliance, data validation, code review through pull requests.
 
