@@ -10,6 +10,32 @@ I use AI (Claude Code) to accelerate development and delivery. That shortens the
 
 ## Recent work log
 
+### Designed least-privilege access for an AI support agent across four systems, then paused it for a compliance review
+**Dec 2026 · SecureW2 (GTM Engineering)** · *access design handed to the engineering lead; on hold for a compliance review*
+
+The team wants an AI agent to draft the first response to every new support ticket, which an engineer reviews before anything reaches the customer. First, the agent reads the ticket and checks that the request is something the product does. Then it works through the knowledge base and FAQs, then resolved tickets for the same issue, and production logs from the time of the issue only when nothing else answers it. That touches four systems: the helpdesk, the issue tracker, the cloud account that hosts the product's logs, and the cloud platform the agent runs on. A support engineer's prototype already did this with their own logins, which an always-on agent can't use. The goal was to define exactly what access the agent needs in each system, so it can be reviewed and granted safely.
+
+**Why it was designed this way**
+- **One write, everything else read-only.** The agent's only write is a private internal note on the ticket that triggered it. It signs in to the helpdesk with a role that can only post private comments. The helpdesk enforces that itself, so even a bug or a manipulated ticket can't send anything to a customer.
+- **No stored keys for production logs.** The log account trusts the agent's cloud identity directly, for short read-only sessions on five named log groups.
+- **Ticket text can't widen access.** Code fixes which ticket the agent writes to and which customer's logs it can search. Access comes from identity, not the prompt, so a prompt injection has nothing to escalate.
+- **"Trained on" means indexed.** A separate scheduled job indexes resolved tickets and knowledge-base articles. The agent only searches that index and never holds bulk-export rights.
+- **Caps on the expensive step.** Log searches are limited by time window and data scanned. The largest log group grows by about 520 GB a day.
+
+**My calls and checks**
+- **Set the resolution order and the cost test.** Specified the order the agent works through and asked for single or multi-agent, whichever costs less. The design uses one agent that stops at the first source that answers, so most tickets never reach the log search. Sub-agents were rejected because they'd share the same identity, adding cost without narrowing access. The accepted limit is that log access isn't held by a separate identity. A second agent is the fallback if the review requires it.
+- **Wrote for the reader.** Kept terminology explanations out of the handover document, since its readers (the helpdesk admin and the platform lead) already know them. Delivered it as an editable document.
+- **Narrowed our role, then paused.** Agreed with the engineering lead that GTM Engineering will guide the support team through the build instead of building and running it ourselves, and that a compliance review comes first. Made a clean hand-off: attached the design to the epic and recorded the hold, and each work item's real state, on every ticket.
+
+**Outcome**
+- **An access design for four systems:** exact permissions and policies, a grant checklist by owner, and eight open questions.
+- **Gaps found:**
+  - Knowledge-base articles aren't in the data warehouse.
+  - The engineering issue tracker holds security findings that must stay out of the agent's reach.
+  - An open bug reports key material written to a log, so log excerpts are redacted before they're stored.
+- **Impact:** the agent goes to compliance review with a concrete, least-privilege access plan, instead of broad access granted to get a pilot running.
+- **Skills:** least-privilege IAM (AWS, Google Cloud), cross-cloud workload identity federation, Zendesk roles and OAuth scopes, Jira service accounts and issue security, CloudWatch Logs Insights, AI agent security (prompt injection, tenant isolation), retrieval design on BigQuery, technical documentation.
+
 ### Designed one opt-out model for three email tools, then cut it back to what the teams can run
 **Dec 2026 · SecureW2 (GTM Engineering)** · *design written; going to stakeholders for approval*
 
