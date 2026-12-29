@@ -42,14 +42,14 @@ The team wants an AI agent to draft the first response to every new support tick
 The CRM recorded email opt-outs mainly as one all-or-nothing flag. A newer preference field was written by only one tool. Someone who wanted to stop sales emails had to stop everything, service notices included. An unsubscribe in one tool often never reached the others. The goal was a model where people can drop one kind of email, every tool honours it, and admins still get maintenance and renewal notices.
 
 **Why it was designed this way**
-- **Seven email categories.** Each one is a value of a single opt-out field in the CRM, and one unsubscribe group in the email platform. That field is the only source of truth, and every tool reads from it or writes to it.
+- **Five email categories.** Four marketing and one for service notices. My first version had seven, and the review merged the newsletter and partner categories into promotions. Each one is a value of a single opt-out field in the CRM, and one unsubscribe group in the email platform. That field is the only source of truth, and every tool reads from it or writes to it.
 - **Service notices can be opted out of, with two safeguards.** They go only to contacts at paying customers, and the customer's account manager gets a task if the last of those contacts opts out.
 - **The old all-or-nothing flag is retired** and its values migrated, so there's one field to read instead of several.
 - **The email platform and the CRM stay in step.** A change in either system reaches the other, and a new record picks up an earlier opt-out. A nightly check fixes any mismatch in favour of the opt-out.
-- **The sales engagement and cold-email tools send marketing only.** An unsubscribe there opts the person out of every marketing category. Product updates and service notices always go through the email platform.
+- **The sales engagement and cold-email tools send marketing only.** An unsubscribe there opts the person out of every marketing category. Service notices always go through the email platform.
 
 **My calls and checks**
-- **Evidence first.** Had every email type actually sent from the three tools checked against the category list before fixing it. Added a partner category after confirming that partner emails really go out from these tools.
+- **Evidence first.** Had every email type actually sent from the three tools checked against the category list before fixing it. Added a partner category after confirming that partner emails really go out from these tools (later merged into promotions).
 - **Opt-out service notices.** Made service notices something people can opt out of, based on who's in the contact base: finance and procurement contacts don't need maintenance notices, and renewal notices go to the IT and security teams who own the subscription. Added the safeguards so admins can't all drop off.
 - **One tool at a time.** Worked through the design one system at a time (categories, then the email platform, sales engagement tool and cold-email tool), so no decision got buried in one large review.
 - **Cut the custom service.** Reviewed a first sales-engagement design that added a custom enforcement service, and cut it. In its place: one CRM field synced into the tool and checked before every send, plus one native trigger per category. The limits this accepts are written into the design, each with a fallback.
@@ -108,7 +108,7 @@ Marketing's five core email audiences (customers, partners, open pipeline, recen
 - Signed off production only after six days of scheduled runs, not the first one: checked that every run succeeded, every list passed its safety guard and no alert fired. Then wrote the runbook the team uses to change, pause or roll it back.
 
 **Outcome**
-- The engineering lead made the final calls (lead lists narrowed to inbound form fills, where alerts go) and deployed it.
+- In review, the engineering lead narrowed the lead lists to inbound form fills and set where alerts go, then deployed it.
 - First run: 25,056 contacts across five lists, 1,412 new contacts added to the email platform, and 1,338 placeholder first names ("admin", "IT", "info") blanked so personalized greetings don't address anyone as "Admin".
 - First six days in production: every run succeeded, and no list moved by more than 1% in a day.
 - **Impact:** the lists stay current with no manual refresh, and people who opt out or stop qualifying come off automatically.
@@ -137,7 +137,7 @@ The team is building an AI agent that drafts first replies for front-line (L1) s
 - **Skills:** event-driven architecture (Pub/Sub), webhook security (HMAC signature checks), TypeScript/Node.js, Cloud Run, Zendesk triggers and webhooks, data minimization, parity testing against the warehouse.
 
 ### Automated customer implementation plans, with no estimates and no AI in the flow
-**Dec 2026 · SecureW2 (GTM Engineering)** · *built and tested; with support for review before go-live*
+**Dec 2026 · SecureW2 (GTM Engineering)** · *built and tested; on hold, may be replaced by a page in the customer success platform*
 
 When a new customer signs, customer success writes an implementation plan from their deployment questionnaire: which setup sessions they need, how long each takes, and which of the customer's admins must attend. Every plan was written by hand. The goal is a draft plan generated automatically when the questionnaire comes in, which the customer success manager (CSM) reviews and sends.
 
@@ -156,22 +156,22 @@ When a new customer signs, customer success writes an implementation plan from t
 - Held it back from publishing until support confirms the remaining times.
 
 **Outcome**
-- The workflow is built and tested on two real accounts. A sample plan and the lookup sheet are with the support leads for review.
-- **Impact:** every plan will be consistent, and every number in it traces back to data support approved. Questions missing from the questionnaire now show up as blanks instead of guesses.
+- The workflow is built and tested on two real accounts. It was never published: during review, customer success suggested an onboarding page in their customer success platform instead, so it's on hold. The session rules and deal lookup can be reused there.
+- **Impact:** in testing, every number in a plan traced back to data support approved, and questions missing from the questionnaire showed up as blanks instead of guesses.
 - **Skills:** process design, Zapier (code steps, Google Docs templates), Salesforce data model and SOQL, document automation, negotiating requirements with support and CS, judging where AI does and doesn't belong.
 
 ### Diagnosed an automation-budget overrun and re-split work between the integration layer and the CRM
-**Nov 2026 · SecureW2 (GTM Engineering)** · *root causes closed, fixes in progress*
+**Nov 2026 · SecureW2 (GTM Engineering)** · *diagnosis complete; one of four fixes live*
 
 A survey-sending automation was using about a quarter of the team's monthly integration-platform allowance. The obvious fix was to trim steps. Traced where the allowance actually went first, and found three separate causes, each needing a different fix.
 
 - **Retry waste:** CRM records locked by an approval process made an update step fail and retry, and malformed test responses failed their record lookup on every run.
 - **Architecture waste:** survey records were queued before checking the contact-fatigue rule, so the daily run re-checked the same ineligible records forever, using allowance every day without sending anything.
 - **Per-record cost:** a full survey cycle (send plus response) cost **17 billed steps**. Most of those steps only read or wrote CRM records, which native CRM automation can do at no per-step cost.
-- Split the fix into four work items, each tied to the cause it removes. The integration layer **stays the orchestrator** for anything that crosses systems, and only CRM-only steps (response alerts, campaign enrollment and member-status updates) move into native CRM automation. **This alone cuts a full survey cycle from 17 billed steps to 6, roughly 65% less per survey.** Closed superseded tickets with statuses that record what actually shipped, so the history stays accurate.
-- Built the first of these: a record-triggered alert automation that posts each survey response to a team channel and @mentions the account's customer success and account managers. It checks for a missing account or owner before each lookup so no alert is lost, and does the external post asynchronously.
+- Split the fix into four work items, each tied to the cause it removes. The integration layer **stays the orchestrator** for anything that crosses systems, and only CRM-only steps (response alerts, campaign enrollment and member-status updates) move into native CRM automation. **Once all of them have moved, a full survey cycle drops from 17 billed steps to 6, roughly 65% less per survey.** Closed superseded tickets with statuses that record what actually shipped, so the history stays accurate.
+- Built the first of these, live since Dec 4: a record-triggered alert automation that posts each survey response to a team channel and @mentions the account's customer success and account managers. It checks for a missing account or owner before each lookup so no alert is lost, and does the external post asynchronously.
 - Before go-live, audited the warehouse for the user records the alert depends on. Found one malformed chat ID and three accounts still assigned to inactive owners, which the alert would otherwise have tagged.
-- **Impact:** a projected **~65% reduction in integration-platform usage per survey** (17 → 6 billed steps per full cycle). On top of that, removing the retry and re-queue waste stops usage that sent nothing at all. The existing integrations stay live throughout, so no responses are missed during the change.
+- **Impact:** a projected **~65% reduction in integration-platform usage per survey** (17 → 6 billed steps per full cycle). The actual saving hasn't been measured yet. Removing the retry and re-queue waste, still to be done, will stop usage that sent nothing at all. The existing integrations stay live throughout, so no responses are missed during the change.
 - **Skills:** cost/usage forensics, integration architecture (iPaaS vs. native CRM automation), Salesforce Flow, data-quality auditing (SQL/BigQuery), permission-model troubleshooting, change management.
 
 ### Work-tracking operating model: stage definitions, campaign lifecycle and retrospective automation
